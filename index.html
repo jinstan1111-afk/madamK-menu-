@@ -154,7 +154,7 @@ $("sendOrder").onclick=()=>{
   if(!name||!phone){alert("Please enter your name and phone number.");return;}
   const total=entries.reduce((a,[i,q])=>a+menuItems[i].price*q,0);
   const lines=entries.map(([i,q])=>`${menuItems[i].name} x${q} = ${money(menuItems[i].price*q)}`).join("\n");
-  const message=`Order for Madam Kart Crafts\nName: ${name}\nPhone: ${phone}\n\n${lines}\n\nTotal: ${money(total)}`;
+  const message=`Hello! I would like to place an order:\nName: ${name}\nPhone: ${phone}\n\n${lines}\n\nTotal: ${money(total)}`;
   const url=`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`;
   window.open(url,"_blank");
 };
