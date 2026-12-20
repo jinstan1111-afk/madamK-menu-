@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <footer>madamK Menu · Menu & prices may change</footer>
 <script>
 const SHEET_ID = "1pBdfDnjSSSvdhBbrOMF8RI-Pj1P72nI2qlY6TzZ-UpM";
-const TELEGRAM_USERNAME = "@madamKartcrafts"; // Optional: enter the shop Telegram username here without @.
+const TELEGRAM_USERNAME = "madamKartcrafts"; // Optional: enter the shop Telegram username here without @.
 let menuItems=[], cart={}, currentCat="All";
 const $=id=>document.getElementById(id);
 function money(n){return Number(n||0).toLocaleString("en-US")+"៛"}
@@ -124,7 +124,7 @@ $("sendOrder").onclick=()=>{
   const total=entries.reduce((a,[i,q])=>a+menuItems[i].price*q,0);
   const lines=entries.map(([i,q])=>`${menuItems[i].name} x${q} = ${money(menuItems[i].price*q)}`).join("\n");
   const message=`Order for Madam Kart Crafts\nName: ${name}\nPhone: ${phone}\n\n${lines}\n\nTotal: ${money(total)}`;
-  const target="";
+  const target=""
   const url=`https://t.me/share/url?url=${encodeURIComponent(target)}&text=${encodeURIComponent(message)}`;
   window.open(url,"_blank");
 };
