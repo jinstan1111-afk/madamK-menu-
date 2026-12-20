@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7eefa">
+<title>Madam Kart Crafts</title>
+<style>
+:root{--ink:#49384f;--muted:#88768e;--pink:#f6dce9;--lav:#e9def5;--purple:#84649b;--paper:#fffaff;--line:#eadfed}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8fc,#f7f1ff);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:30px 18px 22px;text-align:center;background:linear-gradient(120deg,#f8e3ee,#eee4fa);border-bottom:1px solid var(--line)}
+.logo{width:58px;height:58px;border-radius:20px;background:#fff9;display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
+h1{font-family:Georgia,serif;font-size:30px;margin:0}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:980px;margin:22px auto;padding:0 14px 110px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+button,.admin{border:0;border-radius:999px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:650;box-shadow:0 2px 10px #6e4d7710;cursor:pointer;text-decoration:none}
+button.active,.primary{background:var(--purple);color:white}
+.status{text-align:center;color:var(--muted);font-size:13px;min-height:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.item{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 5px 20px #765b8010}
+.photo{height:145px;background:linear-gradient(135deg,#f9e8f0,#eee7fa);display:grid;place-items:center;color:#a58cad;font-size:36px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.details{padding:14px}.details h3{margin:0 0 5px;font-size:17px}.price{color:#80618f;font-weight:750;margin-bottom:12px}
+.details button{width:100%}
+.empty{text-align:center;padding:40px 12px;color:var(--muted);grid-column:1/-1}
+.cartbar{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fffF;border-top:1px solid var(--line);backdrop-filter:blur(12px);display:flex;justify-content:center;align-items:center;gap:12px;z-index:3}
+.cartbar button{min-width:180px}
+.modal{display:none;position:fixed;inset:0;background:#33263b88;z-index:5;padding:18px;align-items:center;justify-content:center}
+.modal.show{display:flex}.panel{background:var(--paper);width:min(520px,100%);max-height:85vh;overflow:auto;border-radius:22px;padding:20px}
+.panel h2{margin:0 0 12px;font-family:Georgia,serif}.cartline{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cartline .name{flex:1}.qty{display:flex;align-items:center;gap:8px}.qty button{padding:5px 11px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin:6px 0 12px;font:inherit}
+.total{font-size:19px;font-weight:800;text-align:right;margin:14px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:700px){header{padding:42px 20px 30px}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">♡</div>
+  <h1>Madam Kart Crafts</h1>
+  <p>Handmade treats & refreshing drinks</p>
+</header>
+<main>
+  <div class="toolbar" id="filters">
+    <button class="active" data-cat="All">All</button>
+    <button data-cat="Drink">Drinks</button>
+    <button data-cat="Dessert">Desserts</button>
+  </div>
+  <div class="status" id="status">Loading menu…</div>
+  <section class="grid" id="menu"></section>
+</main>
+<div class="cartbar">
+  <span id="cartCount">0 items · 0៛</span>
+  <button class="primary" id="openCart">View order</button>
+</div>
+<div class="modal" id="cartModal">
+  <div class="panel">
+    <h2>Your order</h2>
+    <div id="cartItems"></div>
+    <label for="customer">Your name</label><input id="customer" placeholder="Name">
+    <label for="phone">Phone number</label><input id="phone" placeholder="Phone number" inputmode="tel">
+    <div class="total" id="total">Total: 0៛</div>
+    <div class="actions">
+      <button id="closeCart">Continue shopping</button>
+      <button class="primary" id="sendOrder">Send order</button>
+    </div>
+    <p class="status">Send order opens Telegram with your order details. You must press Send in Telegram.</p>
+  </div>
+</div>
+<footer>Madam Kart Crafts · Menu & prices may change</footer>
+<script>
+const SHEET_ID = "1pBdfDnjSSSvdhBbrOMF8RI-Pj1P72nI2qlY6TzZ-UpM";
+const TELEGRAM_USERNAME = ""; // Optional: enter the shop Telegram username here without @.
+let menuItems=[], cart={}, currentCat="All";
+const $=id=>document.getElementById(id);
+function money(n){return Number(n||0).toLocaleString("en-US")+"៛"}
+function cell(row,i){return row.c?.[i]?.v ?? row.c?.[i]?.f ?? ""}
+function parseRows(data){
+  const rows=data.table?.rows||[];
+  return rows.map(r=>({name:String(cell(r,0)).trim(),cat:String(cell(r,1)).trim(),price:Number(String(cell(r,2)).replace(/[^\d.]/g,""))||0,photo:String(cell(r,3)).trim(),status:String(cell(r,4)).trim().toLowerCase()}))
+    .filter(x=>x.name && (x.status==="show" || x.status==="available" || x.status==="បង្ហាញ"));
+}
+function loadMenu(){
+  const cb="sheetCallback_"+Date.now();
+  window[cb]=data=>{
+    try{
+      menuItems=parseRows(data);
+      $("status").textContent=menuItems.length?"Menu updated from Google Sheets":"No visible menu items found. Check the Status column is Show.";
+      render();
+    }catch(e){$("status").textContent="Could not read the menu. Please check the Google Sheet."}
+    delete window[cb];
+  };
+  const s=document.createElement("script");
+  s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=Sheet1`;
+  s.onerror=()=>{$("status").textContent="Unable to load the Google Sheet. Check that link access is set to Anyone with the link."};
+  document.head.appendChild(s);
+}
+function render(){
+  const visible=menuItems.filter(x=>currentCat==="All"||x.cat.toLowerCase()===currentCat.toLowerCase());
+  $("menu").innerHTML=visible.length?visible.map((x,i)=>`<article class="item"><div class="photo">${x.photo?`<img src="${escapeAttr(x.photo)}" alt="">`:"♡"}</div><div class="details"><h3>${escapeHtml(x.name)}</h3><div class="price">${x.price?money(x.price):"Price not set"}</div><button class="primary" onclick="addItem(${menuItems.indexOf(x)})" ${x.price<=0?"disabled":""}>Add to order</button></div></article>`).join(""):`<div class="empty">No menu items to show.</div>`;
+  updateCart();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function addItem(i){cart[i]=(cart[i]||0)+1;updateCart()}
+function updateCart(){
+  const count=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((a,[i,q])=>a+menuItems[i].price*q,0);
+  $("cartCount").textContent=`${count} items · ${money(total)}`;
+  $("cartItems").innerHTML=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>`<div class="cartline"><span class="name">${escapeHtml(menuItems[i].name)}<br><small>${money(menuItems[i].price)} each</small></span><span class="qty"><button onclick="changeQty(${i},-1)">−</button>${q}<button onclick="changeQty(${i},1)">+</button></span></div>`).join("")||'<p class="status">Your cart is empty.</p>';
+  $("total").textContent="Total: "+money(total);
+}
+function changeQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];updateCart()}
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;currentCat=b.dataset.cat;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("openCart").onclick=()=>$("cartModal").classList.add("show");
+$("closeCart").onclick=()=>$("cartModal").classList.remove("show");
+$("cartModal").addEventListener("click",e=>{if(e.target===$("cartModal"))$("cartModal").classList.remove("show")});
+$("sendOrder").onclick=()=>{
+  const entries=Object.entries(cart).filter(([i,q])=>q>0);
+  if(!entries.length){alert("Please add an item first.");return}
+  const name=$("customer").value.trim(),phone=$("phone").value.trim();
+  if(!name||!phone){alert("Please enter your name and phone number.");return}
+  const total=entries.reduce((a,[i,q])=>a+menuItems[i].price*q,0);
+  const lines=entries.map(([i,q])=>`${menuItems[i].name} x${q} = ${money(menuItems[i].price*q)}`).join("\n");
+  const message=`Order for Madam Kart Crafts\nName: ${name}\nPhone: ${phone}\n\n${lines}\n\nTotal: ${money(total)}`;
+  const target=TELEGRAM_USERNAME?("https://t.me/"+TELEGRAM_USERNAME):location.href;
+  const url=`https://t.me/share/url?url=${encodeURIComponent(target)}&text=${encodeURIComponent(message)}`;
+  window.open(url,"_blank");
+};
+loadMenu();
+</script>
+</body>
+</html>
