@@ -10,7 +10,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(145deg,#fff8fc,#f7f1ff);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:30px 18px 22px;text-align:center;background:linear-gradient(120deg,#f8e3ee,#eee4fa);border-bottom:1px solid var(--line)}
-.logo{width:58px;height:58px;border-radius:20px;background:#fff9;display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
+.logo{
+  width:min(100%,360px);
+  aspect-ratio:2000/533;
+  border-radius:16px;
+  overflow:hidden;
+  margin:0 auto 10px;
+}
+.logo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
 h1{font-family:Georgia,serif;font-size:30px;margin:0}
 header p{margin:6px 0 0;color:var(--muted)}
 main{max-width:980px;margin:22px auto;padding:0 14px 110px}
@@ -47,7 +59,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </head>
 <body>
 <header>
-  <div class="logo">♡</div>
+  <div class="logo">
+  <img src="20261221_105250_0000.png" alt="madamK Menu">
+</div>
   <h1>madamK Menu</h1>
   <p>Fresh Simple Delicious</p>
 </header>
