@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,22 +10,30 @@
 :root{--ink:#49384f;--muted:#88768e;--pink:#f6dce9;--lav:#e9def5;--purple:#84649b;--paper:#fffaff;--line:#eadfed}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(145deg,#fff8fc,#f7f1ff);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:30px 18px 22px;text-align:center;background:linear-gradient(120deg,#f8e3ee,#eee4fa);border-bottom:1px solid var(--line)}
-.logo{
-  width:min(100%,360px);
-  aspect-ratio:2000/533;
-  border-radius:16px;
-  overflow:hidden;
-  margin:0 auto 10px;
+
+header{
+  padding:65px 18px 50px;
+  text-align:center;
+  background:
+    linear-gradient(rgba(40,20,50,.20),rgba(40,20,50,.20)),
+    url('20261221_105250_0000.png') center/cover no-repeat;
+  border-bottom:1px solid var(--line);
+  color:white;
 }
-.logo img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
+
+h1{
+  font-family:Georgia,serif;
+  font-size:30px;
+  margin:0;
+  color:white;
+  text-shadow:1px 2px 5px #49384f;
 }
-h1{font-family:Georgia,serif;font-size:30px;margin:0}
-header p{margin:6px 0 0;color:var(--muted)}
+header p{
+  margin:6px 0 0;
+  color:white;
+  text-shadow:1px 2px 4px #49384f;
+}
+
 main{max-width:980px;margin:22px auto;padding:0 14px 110px}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:16px 0}
 button{border:0;border-radius:999px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:650;box-shadow:0 2px 10px #6e4d7710;cursor:pointer}
@@ -54,17 +63,20 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;ma
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{flex:1}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(min-width:700px){header{padding:42px 20px 30px}h1{font-size:38px}}
+
+@media(min-width:700px){
+  header{padding:85px 20px 65px}
+  h1{font-size:38px}
+}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">
-  <img src="20261221_105250_0000.png" alt="madamK Menu">
-</div>
   <h1>madamK Menu</h1>
   <p>Fresh Simple Delicious</p>
 </header>
+
 <main>
   <div class="toolbar" id="filters">
     <button class="active" data-cat="All">All</button>
@@ -74,10 +86,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <div class="status" id="status">Loading menu…</div>
   <section class="grid" id="menu"></section>
 </main>
+
 <div class="cartbar">
   <span id="cartCount">0 items · 0៛</span>
   <button class="primary" id="openCart">View order</button>
 </div>
+
 <div class="modal" id="cartModal">
   <div class="panel">
     <h2>Your order</h2>
@@ -94,7 +108,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <p class="status">Telegram will open with your order details. Please press Send in Telegram.</p>
   </div>
 </div>
+
 <footer>madamK Menu · Menu & prices may change</footer>
+
 <script>
 const SHEET_ID = "1pBdfDnjSSSvdhBbrOMF8RI-Pj1P72nI2qlY6TzZ-UpM";
 const TELEGRAM_USERNAME = "madamKartcrafts";
@@ -102,8 +118,14 @@ const TELEGRAM_USERNAME = "madamKartcrafts";
 let menuItems=[], cart={}, currentCat="All";
 const $=id=>document.getElementById(id);
 
-function money(n){return Number(n||0).toLocaleString("en-US")+"៛";}
-function cell(row,i){return row.c?.[i]?.v ?? row.c?.[i]?.f ?? "";}
+function money(n){
+  return Number(n||0).toLocaleString("en-US")+"៛";
+}
+
+function cell(row,i){
+  return row.c?.[i]?.v ?? row.c?.[i]?.f ?? "";
+}
+
 function parseRows(data){
   const rows=data.table?.rows||[];
   return rows.map(r=>({
@@ -114,6 +136,7 @@ function parseRows(data){
     status:String(cell(r,4)).trim().toLowerCase()
   })).filter(x=>x.name && (x.status==="show" || x.status==="available" || x.status==="បង្ហាញ"));
 }
+
 function loadMenu(){
   const cb="sheetCallback_"+Date.now();
   window[cb]=data=>{
@@ -121,57 +144,114 @@ function loadMenu(){
       menuItems=parseRows(data);
       $("status").textContent=menuItems.length?"Menu updated from Google Sheets":"No visible menu items found. Check the Status column is Show.";
       render();
-    }catch(e){$("status").textContent="Could not read the menu. Please check the Google Sheet."}
+    }catch(e){
+      $("status").textContent="Could not read the menu. Please check the Google Sheet.";
+    }
     delete window[cb];
   };
+
   const s=document.createElement("script");
   s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=Sheet1`;
   s.onerror=()=>{$("status").textContent="Unable to load the Google Sheet. Check that link access is set to Anyone with the link."};
   document.head.appendChild(s);
 }
+
 function render(){
   const visible=menuItems.filter(x=>currentCat==="All"||x.cat.toLowerCase()===currentCat.toLowerCase());
+
   $("menu").innerHTML=visible.length?visible.map(x=>`
-    <article class="item"><div class="photo">${x.photo?`<img src="${escapeAttr(x.photo)}" alt="">`:"♡"}</div>
-    <div class="details"><h3>${escapeHtml(x.name)}</h3><div class="price">${x.price?money(x.price):"Price not set"}</div>
-    <button class="primary" onclick="addItem(${menuItems.indexOf(x)})" ${x.price<=0?"disabled":""}>Add to order</button></div></article>
+    <article class="item">
+      <div class="photo">${x.photo?`<img src="${escapeAttr(x.photo)}" alt="">`:"♡"}</div>
+      <div class="details">
+        <h3>${escapeHtml(x.name)}</h3>
+        <div class="price">${x.price?money(x.price):"Price not set"}</div>
+        <button class="primary" onclick="addItem(${menuItems.indexOf(x)})" ${x.price<=0?"disabled":""}>Add to order</button>
+      </div>
+    </article>
   `).join(""):`<div class="empty">No menu items to show.</div>`;
+
   updateCart();
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function escapeAttr(s){return escapeHtml(s);}
-function addItem(i){cart[i]=(cart[i]||0)+1;updateCart();}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function escapeAttr(s){
+  return escapeHtml(s);
+}
+
+function addItem(i){
+  cart[i]=(cart[i]||0)+1;
+  updateCart();
+}
+
 function updateCart(){
   const count=Object.values(cart).reduce((a,b)=>a+b,0);
   const total=Object.entries(cart).reduce((a,[i,q])=>a+menuItems[i].price*q,0);
+
   $("cartCount").textContent=`${count} items · ${money(total)}`;
+
   $("cartItems").innerHTML=Object.entries(cart).filter(([i,q])=>q>0).map(([i,q])=>`
-    <div class="cartline"><span class="name">${escapeHtml(menuItems[i].name)}<br><small>${money(menuItems[i].price)} each</small></span>
-    <span class="qty"><button onclick="changeQty(${i},-1)">−</button>${q}<button onclick="changeQty(${i},1)">+</button></span></div>
+    <div class="cartline">
+      <span class="name">${escapeHtml(menuItems[i].name)}<br><small>${money(menuItems[i].price)} each</small></span>
+      <span class="qty">
+        <button onclick="changeQty(${i},-1)">−</button>
+        ${q}
+        <button onclick="changeQty(${i},1)">+</button>
+      </span>
+    </div>
   `).join("")||'<p class="status">Your cart is empty.</p>';
+
   $("total").textContent="Total: "+money(total);
 }
-function changeQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];updateCart();}
+
+function changeQty(i,d){
+  cart[i]=(cart[i]||0)+d;
+  if(cart[i]<=0)delete cart[i];
+  updateCart();
+}
+
 $("filters").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-cat]");if(!b)return;
+  const b=e.target.closest("button[data-cat]");
+  if(!b)return;
   currentCat=b.dataset.cat;
   document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));
   render();
 });
+
 $("openCart").onclick=()=>$("cartModal").classList.add("show");
 $("closeCart").onclick=()=>$("cartModal").classList.remove("show");
-$("cartModal").addEventListener("click",e=>{if(e.target===$("cartModal"))$("cartModal").classList.remove("show");});
+
+$("cartModal").addEventListener("click",e=>{
+  if(e.target===$("cartModal"))$("cartModal").classList.remove("show");
+});
+
 $("sendOrder").onclick=()=>{
   const entries=Object.entries(cart).filter(([i,q])=>q>0);
-  if(!entries.length){alert("Please add an item first.");return;}
-  const name=$("customer").value.trim(),phone=$("phone").value.trim();
-  if(!name||!phone){alert("Please enter your name and phone number.");return;}
+
+  if(!entries.length){
+    alert("Please add an item first.");
+    return;
+  }
+
+  const name=$("customer").value.trim();
+  const phone=$("phone").value.trim();
+
+  if(!name||!phone){
+    alert("Please enter your name and phone number.");
+    return;
+  }
+
   const total=entries.reduce((a,[i,q])=>a+menuItems[i].price*q,0);
   const lines=entries.map(([i,q])=>`${menuItems[i].name} x${q} = ${money(menuItems[i].price*q)}`).join("\n");
+
   const message=`Hello! I would like to place an order:\nName: ${name}\nPhone: ${phone}\n\n${lines}\n\nTotal: ${money(total)}`;
   const url=`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`;
+
   window.open(url,"_blank");
 };
+
 loadMenu();
 </script>
 </body>
